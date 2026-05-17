@@ -1,0 +1,35 @@
+# ── Python / Django ──────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environment
+backend/.venv/
+.venv/
+venv/
+env/
+
+# Django secrets & local config
+backend/.env
+backend/db.sqlite3
+backend/media/
+
+# ── Node / React ──────────────────────────────
+node_modules/
+frontend/node_modules/
+frontend/build/
+frontend/.env
+frontend/.env.local
+frontend/.env.production
+
+# ── Misc ──────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.log
+.claude/
