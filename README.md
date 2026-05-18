@@ -173,6 +173,21 @@ DEFAULT_FROM_EMAIL=FilePilot <noreply@filepilot.local>
 
 ---
 
+## Demo Credentials
+
+All demo accounts use the password: `Demo1234!` and bypass MFA (no OTP required).
+
+Run `python manage.py seed_demo` inside `backend/` to create them.
+
+| Email | Role |
+|---|---|
+| `demo_admin@filepilot.local` | Admin |
+| `alice_mgr@filepilot.local` | Manager |
+| `bob_eng@filepilot.local` | Engineer |
+| `carol_eng@filepilot.local` | Engineer |
+
+---
+
 ## Authentication Flow
 
 1. **Login** — Submit email and password to `/api/auth/login/`

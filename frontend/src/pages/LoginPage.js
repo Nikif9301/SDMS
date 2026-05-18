@@ -33,7 +33,15 @@ export default function LoginPage() {
       setLoading(true);
       const res = await api.post("/auth/login/", { email, password });
 
-      if (res.data.mfa_required) {
+      if (res.data.access) {
+        // skip_mfa account — tokens issued directly, no OTP step
+        localStorage.setItem("access", res.data.access);
+        localStorage.setItem("refresh", res.data.refresh);
+        localStorage.setItem("auth", "true");
+        localStorage.setItem("user_role", res.data.user.role);
+        localStorage.setItem("user_email", res.data.user.email);
+        navigate("/", { replace: true });
+      } else if (res.data.mfa_required) {
         navigate("/verify-otp", { state: { user_id: res.data.user_id, totp: res.data.totp } });
       }
     } catch (err) {
