@@ -190,16 +190,49 @@ Run `python manage.py seed_demo` inside `backend/` to create them.
 
 ## Authentication Flow
 
-1. **Login** — Submit email and password to `/api/auth/login/`
-2. **MFA Verification** — Enter the 6-digit code from email or authenticator app at `/api/auth/verify-otp/`
-3. **Token Issued** — Receive a JWT access token (30 min) and refresh token (1 day)
-4. **Auto-Refresh** — The frontend automatically refreshes the access token on expiry
-5. **Single Session** — Logging in from a new device invalidates all previous sessions
+### Email OTP (default)
 
-**TOTP Setup** (optional, replaces email OTP):
-- Go to Settings → enable authenticator app
-- Scan the QR code with Google Authenticator or Authy
-- Verify with a code to activate
+1. Enter email and password on the login screen
+2. The backend generates a 6-digit code and "sends" it — in development it **prints to the Django terminal** (console email backend)
+3. Copy the code from the terminal and enter it on the verification screen
+4. A JWT access token (30 min) and refresh token (1 day) are issued
+
+**Finding the OTP in development:**
+
+Look for this block in the terminal where `python manage.py runserver` is running:
+
+```
+Content-Type: text/plain; charset="utf-8"
+Subject: FilePilot — Your login OTP
+...
+Your one-time login code is:
+
+  123456
+
+This code expires in 10 minutes.
+```
+
+### Authenticator App / TOTP (recommended for regular use)
+
+Users can replace email OTP with a phone-based authenticator app (Google Authenticator, Authy, etc.):
+
+1. Log in and go to **Settings → Two-Factor Authentication**
+2. Click **Enable Authenticator App**
+3. Scan the QR code with your authenticator app
+4. Enter the 6-digit code shown by the app to confirm
+5. From now on, login will ask for a code from the app instead of emailing one
+
+To disable TOTP, go to Settings → Two-Factor Authentication → **Disable Authenticator App** and confirm with a current code from the app.
+
+### Demo accounts
+
+Demo accounts (`skip_mfa=True`) skip MFA entirely — no OTP or authenticator code needed.
+
+### Token lifecycle
+
+- Access token: 30 min, auto-refreshed by the frontend
+- Refresh token: 1 day
+- Single-session enforcement: logging in from a new device invalidates all previous sessions
 
 ---
 

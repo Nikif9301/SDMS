@@ -143,21 +143,23 @@ export default function OtpPage() {
             {loading ? "Verifying..." : "Verify"}
           </button>
 
-          <div style={{ textAlign: "center", marginTop: 14 }}>
-            {countdown > 0 ? (
-              <span style={{ color: "var(--muted)", fontWeight: 700 }}>
-                Resend in {countdown}s
-              </span>
-            ) : (
-              <button
-                type="button"
-                onClick={handleResend}
-                style={{ background: "none", border: 0, color: "var(--primary)", fontWeight: 800, cursor: "pointer" }}
-              >
-                Resend code
-              </button>
-            )}
-          </div>
+          {!isTOTP && (
+            <div style={{ textAlign: "center", marginTop: 14 }}>
+              {countdown > 0 ? (
+                <span style={{ color: "var(--muted)", fontWeight: 700 }}>
+                  Resend in {countdown}s
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleResend}
+                  style={{ background: "none", border: 0, color: "var(--primary)", fontWeight: 800, cursor: "pointer" }}
+                >
+                  Resend code
+                </button>
+              )}
+            </div>
+          )}
 
           <div style={{ textAlign: "center", marginTop: 10 }}>
             <button
