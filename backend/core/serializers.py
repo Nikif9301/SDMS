@@ -59,7 +59,12 @@ class FolderSerializer(serializers.ModelSerializer):
         if obj.created_by_id == user.id:
             return "owner"
         share = self.context.get("share")
-        return share.permission if share else None
+        if share:
+            return share.permission
+        # No explicit share — public (no pin) folders are viewable by everyone
+        if not obj.pin:
+            return "view"
+        return None
 
     def get_shared_by_email(self, obj):
         share = self.context.get("share")

@@ -46,6 +46,8 @@ def _get_folder_permission(user, folder_id):
         share = FolderShare.objects.get(folder=folder, shared_with=user)
         return folder, share.permission
     except FolderShare.DoesNotExist:
+        if not folder.pin:
+            return folder, "view"
         return folder, None
 
 
@@ -121,14 +123,15 @@ def stats(request):
         reserved_count = Document.objects.filter(is_reserved=True).count()
         docs_for_size = Document.objects.exclude(file="")
     else:
-        owned = Folder.objects.filter(created_by=user).count()
-        shared = FolderShare.objects.filter(shared_with=user).count()
-        folder_count = owned + shared
-
-        # Docs in accessible folders
         owned_folder_ids = list(Folder.objects.filter(created_by=user).values_list("id", flat=True))
         shared_folder_ids = list(FolderShare.objects.filter(shared_with=user).values_list("folder_id", flat=True))
-        accessible_ids = owned_folder_ids + shared_folder_ids
+        public_folder_ids = list(
+            Folder.objects.filter(pin__isnull=True)
+            .exclude(id__in=owned_folder_ids + shared_folder_ids)
+            .values_list("id", flat=True)
+        )
+        accessible_ids = owned_folder_ids + shared_folder_ids + public_folder_ids
+        folder_count = len(set(accessible_ids))
         doc_count = Document.objects.filter(folder_id__in=accessible_ids).count()
         recent_count = Document.objects.filter(
             folder_id__in=accessible_ids,
@@ -223,7 +226,8 @@ def global_search(request):
     else:
         owned_ids = set(Folder.objects.filter(created_by=user).values_list("id", flat=True))
         shared_ids = set(FolderShare.objects.filter(shared_with=user).values_list("folder_id", flat=True))
-        accessible_folder_ids = owned_ids | shared_ids
+        public_ids = set(Folder.objects.filter(pin__isnull=True).values_list("id", flat=True))
+        accessible_folder_ids = owned_ids | shared_ids | public_ids
 
     # Search folders
     folder_qs = Folder.objects.filter(name__icontains=q)
@@ -273,7 +277,7 @@ def folders(request):
         owned_qs = Folder.objects.filter(created_by=request.user).order_by("-created_at")
         owned_data = [_serialize_folder(f, request.user) for f in owned_qs]
 
-        # Folders shared with this user
+        # Folders explicitly shared with this user
         shares_qs = (
             FolderShare.objects
             .filter(shared_with=request.user)
@@ -282,7 +286,20 @@ def folders(request):
         )
         shared_data = [_serialize_folder(s.folder, request.user, share=s) for s in shares_qs]
 
-        return Response({"owned": owned_data, "shared": shared_data})
+        # Public folders: no pin, not owned by user, not explicitly shared with user
+        excluded_ids = (
+            list(owned_qs.values_list("id", flat=True)) +
+            list(shares_qs.values_list("folder_id", flat=True))
+        )
+        public_qs = (
+            Folder.objects
+            .filter(pin__isnull=True)
+            .exclude(id__in=excluded_ids)
+            .order_by("-created_at")
+        )
+        public_data = [_serialize_folder(f, request.user) for f in public_qs]
+
+        return Response({"owned": owned_data, "shared": shared_data, "public": public_data})
 
     # POST — create a new folder (owners only)
     serializer = FolderSerializer(data=request.data, context={"request_user": request.user})

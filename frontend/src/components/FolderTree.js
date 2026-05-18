@@ -1,7 +1,7 @@
 import { useState } from "react";
 import PinModal from "./PinModal";
 
-export default function FolderTree({ owned, shared, onSelect, selectedFolder }) {
+export default function FolderTree({ owned, shared, public: publicFolders = [], onSelect, selectedFolder }) {
   const [pendingFolder, setPendingFolder] = useState(null);
   const [unlockedIds, setUnlockedIds] = useState(new Set());
 
@@ -44,6 +44,17 @@ export default function FolderTree({ owned, shared, onSelect, selectedFolder }) 
         <Section
           title="Shared With Me"
           folders={shared}
+          selectedFolder={selectedFolder}
+          unlockedIds={unlockedIds}
+          onFolderClick={handleClick}
+        />
+      )}
+
+      {/* Public Folders */}
+      {publicFolders.length > 0 && (
+        <Section
+          title="Public Folders"
+          folders={publicFolders}
           selectedFolder={selectedFolder}
           unlockedIds={unlockedIds}
           onFolderClick={handleClick}

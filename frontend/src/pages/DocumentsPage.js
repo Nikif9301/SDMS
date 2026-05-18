@@ -18,6 +18,7 @@ const CATEGORIES = [
 export default function DocumentsPage() {
   const [owned, setOwned] = useState([]);
   const [shared, setShared] = useState([]);
+  const [publicFolders, setPublicFolders] = useState([]);
   const [selectedFolder, setSelectedFolder] = useState(null);
   const [documents, setDocuments] = useState([]);
   const [showUpload, setShowUpload] = useState(false);
@@ -39,12 +40,14 @@ export default function DocumentsPage() {
       .then((res) => {
         setOwned(res.data.owned);
         setShared(res.data.shared);
+        setPublicFolders(res.data.public || []);
         // Keep selectedFolder in sync if it was updated (e.g. after sharing)
         setSelectedFolder((prev) => {
           if (!prev) return prev;
           const updated =
             res.data.owned.find((f) => f.id === prev.id) ||
-            res.data.shared.find((f) => f.id === prev.id);
+            res.data.shared.find((f) => f.id === prev.id) ||
+            (res.data.public || []).find((f) => f.id === prev.id);
           return updated || prev;
         });
       })
@@ -148,6 +151,7 @@ export default function DocumentsPage() {
           <FolderTree
             owned={owned}
             shared={shared}
+            public={publicFolders}
             onSelect={setSelectedFolder}
             selectedFolder={selectedFolder}
           />
